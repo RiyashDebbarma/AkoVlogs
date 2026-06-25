@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline';">
+  <title>AkoVlogs</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #fafafa; color: #111; min-height: 100vh; }
+
+    /* NAV */
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 18px 32px; border-bottom: 1px solid #ebebeb; background: #fff; position: sticky; top: 0; z-index: 10; }
+    .nav-logo { font-size: 17px; font-weight: 600; color: #111; letter-spacing: -0.3px; cursor: pointer; }
+    .nav-logo span { color: #534AB7; }
+    .nav-links { display: flex; align-items: center; gap: 8px; }
+    .nav-btn { font-size: 13px; padding: 6px 14px; border-radius: 8px; border: 1px solid #ddd; background: transparent; color: #555; cursor: pointer; transition: all 0.15s; }
+    .nav-btn:hover { background: #f3f3f3; }
+    .nav-btn-fill { background: #534AB7; color: #fff; border-color: #534AB7; }
+    .nav-btn-fill:hover { background: #4338CA; }
+    .user-chip { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #555; }
+    .avatar { width: 26px; height: 26px; border-radius: 50%; background: #EEEDFE; color: #3C3489; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+
+    /* PAGES */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* HOME */
+    .hero { padding: 52px 32px 36px; max-width: 680px; }
+    .hero h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.5px; line-height: 1.3; margin-bottom: 8px; }
+    .hero p { font-size: 15px; color: #666; line-height: 1.7; }
+    .divider { height: 1px; background: #ebebeb; margin: 0 32px; }
+    .posts-wrap { padding: 28px 32px; max-width: 680px; }
+    .section-label { font-size: 11px; font-weight: 600; color: #aaa; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 20px; }
+    .post-item { padding: 20px 0; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; cursor: pointer; transition: opacity 0.15s; }
+    .post-item:hover { opacity: 0.75; }
+    .post-item:last-child { border-bottom: none; }
+    .post-title { font-size: 16px; font-weight: 500; color: #111; margin-bottom: 4px; line-height: 1.4; }
+    .post-meta { font-size: 13px; color: #aaa; margin-bottom: 6px; }
+    .post-excerpt { font-size: 14px; color: #666; line-height: 1.65; }
+    .post-tag { display: inline-block; font-size: 11px; background: #EEEDFE; color: #3C3489; padding: 2px 8px; border-radius: 20px; margin-top: 8px; }
+    .post-arrow { color: #ccc; font-size: 16px; margin-top: 2px; flex-shrink: 0; }
+    .empty-state { padding: 40px 0; text-align: center; color: #aaa; font-size: 14px; }
+
+    /* SINGLE POST */
+    .single-wrap { padding: 32px; max-width: 660px; }
+    .back-btn { font-size: 13px; color: #534AB7; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; margin-bottom: 24px; border: none; background: none; padding: 0; }
+    .single-wrap h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.4px; line-height: 1.35; margin-bottom: 10px; }
+    .single-meta { font-size: 13px; color: #aaa; margin-bottom: 28px; display: flex; align-items: center; gap: 10px; }
+    .single-body { font-size: 15px; color: #444; line-height: 1.85; white-space: pre-wrap; }
+    .post-actions { display: flex; gap: 8px; margin-top: 24px; }
+    .btn-edit { padding: 6px 14px; font-size: 13px; border: 1px solid #ddd; border-radius: 8px; background: transparent; color: #555; cursor: pointer; }
+    .btn-del { padding: 6px 14px; font-size: 13px; border: 1px solid #F09595; border-radius: 8px; background: transparent; color: #A32D2D; cursor: pointer; }
+
+    /* COMMENTS */
+    .comments-wrap { padding: 24px 32px 40px; max-width: 660px; border-top: 1px solid #f0f0f0; }
+    .comment-item { padding: 14px 0; border-bottom: 1px solid #f5f5f5; }
+    .comment-item:last-of-type { border-bottom: none; }
+    .comment-author { font-size: 13px; font-weight: 500; color: #111; }
+    .comment-time { font-size: 12px; color: #bbb; margin-left: 8px; }
+    .comment-body { font-size: 14px; color: #555; margin-top: 4px; line-height: 1.6; }
+    .comment-form { margin-top: 20px; }
+    .comment-form textarea { width: 100%; padding: 10px 12px; border: 1px solid #e5e5e5; border-radius: 8px; font-size: 14px; font-family: inherit; color: #111; background: #fff; resize: none; outline: none; line-height: 1.6; transition: border 0.15s; }
+    .comment-form textarea:focus { border-color: #534AB7; }
+    .comment-form button { margin-top: 8px; padding: 7px 16px; background: #534AB7; color: #fff; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; }
+    .login-prompt { font-size: 14px; color: #aaa; margin-top: 16px; }
+    .login-prompt a { color: #534AB7; cursor: pointer; text-decoration: none; }
+
+    /* FORMS */
+    .form-wrap { padding: 40px 32px; max-width: 420px; }
+    .form-wrap h2 { font-size: 22px; font-weight: 600; color: #111; margin-bottom: 4px; }
+    .form-wrap .sub { font-size: 14px; color: #aaa; margin-bottom: 28px; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 13px; color: #555; margin-bottom: 5px; }
+    .field input, .field textarea { width: 100%; padding: 9px 12px; border: 1px solid #e5e5e5; border-radius: 8px; font-size: 14px; font-family: inherit; background: #fff; color: #111; outline: none; transition: border 0.15s; }
+    .field input:focus, .field textarea:focus { border-color: #534AB7; }
+    .field textarea { resize: vertical; line-height: 1.6; }
+    .submit-btn { width: 100%; padding: 10px; background: #534AB7; color: #fff; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; font-weight: 500; margin-top: 4px; transition: background 0.15s; }
+    .submit-btn:hover { background: #4338CA; }
+    .form-footer { font-size: 13px; color: #aaa; margin-top: 16px; text-align: center; }
+    .form-footer a { color: #534AB7; cursor: pointer; text-decoration: none; }
+    .msg { font-size: 13px; padding: 8px 12px; border-radius: 8px; margin-bottom: 14px; }
+    .msg-err { background: #FCEBEB; color: #501313; }
+    .msg-ok { background: #E1F5EE; color: #04342C; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" id="logo">Ako<span>Vlogs</span></div>
+  <div class="nav-links" id="nav-auth">
+    <button class="nav-btn" id="nav-login-btn">log in</button>
+    <button class="nav-btn nav-btn-fill" id="nav-reg-btn">sign up</button>
+  </div>
+  <div class="nav-links" id="nav-user" style="display:none">
+    <div class="user-chip">
+      <div class="avatar" id="nav-avatar"></div>
+      <span id="nav-username"></span>
+    </div>
+    <button class="nav-btn nav-btn-fill" id="nav-write-btn">write</button>
+    <button class="nav-btn" id="nav-logout-btn">log out</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <h1>Ideas worth sharing.</h1>
+    <p>A quiet place to read and write. No noise, no algorithms — just words.</p>
+  </div>
+  <div class="divider"></div>
+  <div class="posts-wrap">
+    <div class="section-label">latest posts</div>
+    <div id="posts-list"><div class="empty-state">loading posts...</div></div>
+  </div>
+</div>
+
+<!-- SINGLE POST -->
+<div id="page-post" class="page">
+  <div class="single-wrap">
+    <button class="back-btn" id="back-btn">
+      <i class="ti ti-arrow-left"></i> all posts
+    </button>
+    <div id="post-detail"></div>
+  </div>
+  <div class="comments-wrap" id="comments-wrap"></div>
+</div>
+
+<!-- LOGIN -->
+<div id="page-login" class="page">
+  <div class="form-wrap">
+    <h2>welcome back</h2>
+    <p class="sub">log in to your akoblogs account</p>
+    <div class="msg msg-err" id="login-msg" style="display:none"></div>
+    <div class="field"><label>email</label><input type="email" id="login-email" placeholder="you@example.com" /></div>
+    <div class="field"><label>password</label><input type="password" id="login-password" placeholder="••••••••" /></div>
+    <button class="submit-btn" id="btn-login">log in</button>
+    <p class="form-footer">no account? <a id="go-register">sign up</a></p>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div id="page-register" class="page">
+  <div class="form-wrap">
+    <h2>join AkoVlogs</h2>
+    <p class="sub">create your account and start writing</p>
+    <div class="msg msg-err" id="reg-msg" style="display:none"></div>
+    <div class="field"><label>username</label><input type="text" id="reg-username" placeholder="yourname" /></div>
+    <div class="field"><label>email</label><input type="email" id="reg-email" placeholder="you@example.com" /></div>
+    <div class="field"><label>password</label><input type="password" id="reg-password" placeholder="••••••••" /></div>
+    <button class="submit-btn" id="btn-register">create account</button>
+    <p class="form-footer">already have an account? <a id="go-login">log in</a></p>
+  </div>
+</div>
+
+<!-- WRITE / EDIT -->
+<div id="page-write" class="page">
+  <div class="form-wrap" style="max-width:620px">
+    <h2 id="write-title">write a post</h2>
+    <p class="sub">share something worth reading</p>
+    <div class="msg msg-err" id="write-msg" style="display:none"></div>
+    <div class="field"><label>title</label><input type="text" id="post-title" placeholder="your post title" /></div>
+    <div class="field"><label>content</label><textarea id="post-content" rows="12" placeholder="start writing..."></textarea></div>
+    <button class="submit-btn" id="btn-publish">publish</button>
+  </div>
+</div>
+
+<script>
+  var token = localStorage.getItem('token') || '';
+  var currentUser = JSON.parse(localStorage.getItem('user') || 'null');
+  var editingPostId = null;
+  var currentPostId = null;
+
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+    document.getElementById('page-' + name).classList.add('active');
+    if (name === 'home') loadPosts();
+  }
+
+  function showMsg(id, text, type) {
+    var el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'msg msg-' + type;
+    el.style.display = 'block';
+  }
+
+  function updateNav() {
+    if (token && currentUser) {
+      document.getElementById('nav-auth').style.display = 'none';
+      document.getElementById('nav-user').style.display = 'flex';
+      document.getElementById('nav-avatar').textContent = currentUser.username.slice(0,2).toUpperCase();
+      document.getElementById('nav-username').textContent = currentUser.username;
+    } else {
+      document.getElementById('nav-auth').style.display = 'flex';
+      document.getElementById('nav-user').style.display = 'none';
+    }
+  }
+
+  function authFetch(url, opts) {
+    opts = opts || {};
+    opts.headers = opts.headers || {};
+    opts.headers['Content-Type'] = 'application/json';
+    if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+    return fetch(url, opts);
+  }
+
+  // NAV EVENTS
+  document.getElementById('logo').addEventListener('click', function() { showPage('home'); });
+  document.getElementById('nav-login-btn').addEventListener('click', function() { showPage('login'); });
+  document.getElementById('nav-reg-btn').addEventListener('click', function() { showPage('register'); });
+  document.getElementById('nav-write-btn').addEventListener('click', function() {
+    editingPostId = null;
+    document.getElementById('write-title').textContent = 'write a post';
+    document.getElementById('post-title').value = '';
+    document.getElementById('post-content').value = '';
+    document.getElementById('write-msg').style.display = 'none';
+    showPage('write');
+  });
+  document.getElementById('nav-logout-btn').addEventListener('click', function() {
+    token = ''; currentUser = null;
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    updateNav();
+    showPage('home');
+  });
+  document.getElementById('back-btn').addEventListener('click', function() { showPage('home'); });
+  document.getElementById('go-register').addEventListener('click', function() { showPage('register'); });
+  document.getElementById('go-login').addEventListener('click', function() { showPage('login'); });
+
+  // REGISTER
+  document.getElementById('btn-register').addEventListener('click', function() {
+    var username = document.getElementById('reg-username').value.trim();
+    var email = document.getElementById('reg-email').value.trim();
+    var password = document.getElementById('reg-password').value;
+    if (!username || !email || !password) return showMsg('reg-msg', 'all fields are required.', 'err');
+    fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: username, email: email, password: password })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.error) return showMsg('reg-msg', data.error, 'err');
+      showMsg('reg-msg', 'account created! please log in.', 'ok');
+      setTimeout(function() { showPage('login'); }, 1500);
+    });
+  });
+
+  // LOGIN
+  document.getElementById('btn-login').addEventListener('click', function() {
+    var email = document.getElementById('login-email').value.trim();
+    var password = document.getElementById('login-password').value;
+    if (!email || !password) return showMsg('login-msg', 'all fields are required.', 'err');
+    fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: password })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.error) return showMsg('login-msg', data.error, 'err');
+      token = data.token;
+      currentUser = { username: data.username, id: data.id };
+      localStorage.setItem('token', token);
+      localStorage.setItem('user', JSON.stringify(currentUser));
+      updateNav();
+      showPage('home');
+    });
+  });
+
+  // LOAD POSTS
+  function loadPosts() {
+    fetch('/api/posts')
+    .then(function(r) { return r.json(); })
+    .then(function(posts) {
+      if (!posts.length) {
+        document.getElementById('posts-list').innerHTML = '<div class="empty-state">no posts yet. be the first to write one.</div>';
+        return;
+      }
+      var html = '';
+      posts.forEach(function(post) {
+        var excerpt = post.content.length > 120 ? post.content.substring(0,120) + '...' : post.content;
+        var date = new Date(post.createdAt).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+        html += '<div class="post-item" data-id="' + post._id + '">' +
+          '<div>' +
+          '<div class="post-title">' + escHtml(post.title) + '</div>' +
+          '<div class="post-meta">' + escHtml(post.author.username) + ' · ' + date + '</div>' +
+          '<div class="post-excerpt">' + escHtml(excerpt) + '</div>' +
+          '</div>' +
+          '<div class="post-arrow"><i class="ti ti-arrow-right"></i></div>' +
+          '</div>';
+      });
+      document.getElementById('posts-list').innerHTML = html;
+      document.querySelectorAll('.post-item').forEach(function(el) {
+        el.addEventListener('click', function() { loadPost(this.dataset.id); });
+      });
+    });
+  }
+
+  // LOAD SINGLE POST
+  function loadPost(id) {
+    currentPostId = id;
+    fetch('/api/posts/' + id)
+    .then(function(r) { return r.json(); })
+    .then(function(post) {
+      var date = new Date(post.createdAt).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+      var isAuthor = currentUser && (post.author._id === currentUser.id || post.author._id === currentUser.id);
+      var actions = isAuthor ?
+        '<div class="post-actions">' +
+        '<button class="btn-edit" id="btn-edit-post"><i class="ti ti-edit"></i> edit</button>' +
+        '<button class="btn-del" id="btn-del-post"><i class="ti ti-trash"></i> delete</button>' +
+        '</div>' : '';
+
+      document.getElementById('post-detail').innerHTML =
+        '<h1>' + escHtml(post.title) + '</h1>' +
+        '<div class="single-meta">' +
+        '<span><i class="ti ti-user" style="font-size:13px"></i> ' + escHtml(post.author.username) + '</span>' +
+        '<span>·</span>' +
+        '<span><i class="ti ti-calendar" style="font-size:13px"></i> ' + date + '</span>' +
+        '</div>' +
+        '<div class="single-body">' + escHtml(post.content) + '</div>' +
+        actions;
+
+      if (isAuthor) {
+        document.getElementById('btn-edit-post').addEventListener('click', function() {
+          editingPostId = post._id;
+          document.getElementById('write-title').textContent = 'edit post';
+          document.getElementById('post-title').value = post.title;
+          document.getElementById('post-content').value = post.content;
+          document.getElementById('write-msg').style.display = 'none';
+          showPage('write');
+        });
+        document.getElementById('btn-del-post').addEventListener('click', function() {
+          if (!confirm('delete this post?')) return;
+          authFetch('/api/posts/' + id, { method: 'DELETE' })
+          .then(function(r) { return r.json(); })
+          .then(function() { showPage('home'); });
+        });
+      }
+
+      // Comments
+      var cHtml = '<div class="section-label">' + post.comments.length + ' comment' + (post.comments.length !== 1 ? 's' : '') + '</div>';
+      if (!post.comments.length) cHtml += '<div style="font-size:14px;color:#aaa;padding:8px 0">no comments yet.</div>';
+      post.comments.forEach(function(c) {
+        var cd = new Date(c.createdAt).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+        cHtml += '<div class="comment-item">' +
+          '<span class="comment-author">' + escHtml(c.author.username) + '</span>' +
+          '<span class="comment-time">' + cd + '</span>' +
+          '<div class="comment-body">' + escHtml(c.content) + '</div>' +
+          '</div>';
+      });
+
+      if (token) {
+        cHtml += '<div class="comment-form">' +
+          '<textarea id="comment-input" rows="3" placeholder="leave a comment..."></textarea>' +
+          '<button id="btn-post-comment">post comment</button>' +
+          '</div>';
+      } else {
+        cHtml += '<p class="login-prompt"><a id="login-to-comment">log in</a> to leave a comment.</p>';
+      }
+
+      document.getElementById('comments-wrap').innerHTML = cHtml;
+
+      if (token) {
+        document.getElementById('btn-post-comment').addEventListener('click', function() {
+          var content = document.getElementById('comment-input').value.trim();
+          if (!content) return;
+          authFetch('/api/posts/' + id + '/comments', {
+            method: 'POST',
+            body: JSON.stringify({ content: content })
+          })
+          .then(function(r) { return r.json(); })
+          .then(function() { loadPost(id); });
+        });
+      } else {
+        var ltc = document.getElementById('login-to-comment');
+        if (ltc) ltc.addEventListener('click', function() { showPage('login'); });
+      }
+
+      showPage('post');
+    });
+  }
+
+  // PUBLISH / EDIT POST
+  document.getElementById('btn-publish').addEventListener('click', function() {
+    var title = document.getElementById('post-title').value.trim();
+    var content = document.getElementById('post-content').value.trim();
+    if (!title || !content) return showMsg('write-msg', 'title and content are required.', 'err');
+    var url = editingPostId ? '/api/posts/' + editingPostId : '/api/posts';
+    var method = editingPostId ? 'PUT' : 'POST';
+    authFetch(url, { method: method, body: JSON.stringify({ title: title, content: content }) })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.error) return showMsg('write-msg', data.error, 'err');
+      if (editingPostId) { loadPost(editingPostId); editingPostId = null; }
+      else showPage('home');
+    });
+  });
+
+  function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  updateNav();
+  loadPosts();
+</script>
+</body>
+</html>
